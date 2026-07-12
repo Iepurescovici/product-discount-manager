@@ -1,109 +1,257 @@
-Overview
-Build a small full-stack application that allows users to manage products and apply
-discount rules. The system should calculate final prices based on active discounts and
-display them on a simple UI.
-Language: TypeScript (Node.js / Nest.js) or Kotlin (Ktor / Spring) — your choice
-Time Estimate: 4–5 hours
-Deliverable: GitHub repository link shared before the technical interview
-Please do not spend more than 5 hours. We value quality over completeness. If you
-run out of time, note what you would do next in your README.
-Requirements
-Backend — REST API
-Products
-• GET /products — List all products
-• GET /products/:id — Get a single product (include its effective/discounted
-price)
-• POST /products — Create a product
-• PUT /products/:id — Update a product
-A Product:
-{
- "id": string/uuid,
- "name": string,
- "sku": string (unique),
- "basePrice": number (cents),
- "category": string,
- "createdAt": datetime,
- "updatedAt": datetime
-}
-Discount Rules
-• GET /discounts — List all discount rules
-• POST /discounts — Create a discount rule
-• DELETE /discounts/:id — Delete a discount rule
-A Discount Rule:
-{
- "id": string/uuid,
- "name": string,
- "type": "percentage" | "fixed_amount",
- "value": number,
- "appliesTo": "all" | "category" | "product",
- "target": string | null, // category name or product ID (null if
-appliesTo = "all")
- "priority": number, // lower number = higher priority
- "startsAt": datetime,
- "endsAt": datetime | null, // null = no expiry
- "isActive": boolean
-}
-Price Calculation Logic
-When fetching a product, calculate its effective price:
-• Find all active discount rules that apply to the product (by product ID,
-category, or "all")
-• Only apply discounts where the current time is
-between startsAt and endsAt (or endsAt is null)
-• If multiple discounts apply, use the highest priority (lowest priority number)
-only — do not stack
-• Return the price breakdown alongside the product:
-{
- "productId": string,
- "basePrice": number,
- "appliedDiscount": {
- "discountId": string,
- "name": string,
- "type": string,
- "value": number,
- "savedAmount": number
- } | null,
- "finalPrice": number
-}
-Frontend — Simple UI
-Build a minimal web UI with:
-1. Product List — Table showing products with name, category, base price, and
-effective price. Show a visual cue when a discount is applied (e.g. strikethrough
-on base price).
-2. Add Product — A form to create a new product with basic validation.
-3. Discount Rules List — View existing discount rules and create new ones.
-Use any framework you like (Vue [preferred], React, vanilla JS). Styling does not
-need to be polished — functional layout is enough.
-Technical Expectations
-Must Have
-• Working REST API with the endpoints listed above
-• Persistent storage (MongoDB [preferred], SQLite, PostgreSQL — your choice)
-• Price calculation logic with discount priority handling
-• Basic frontend that calls the API
-• Input validation on API endpoints (reject bad data with proper error responses)
-• Unit tests for the price calculation logic
-• A README.md in your repo with:
-o How to set up and run the project
-o Any design decisions or trade-offs
-o What you would improve given more time
-Nice to Have (not required)
-• Integration/API tests
-• Seed data for quick demo
-• Docker setup
-• Consistent error response format
-We Do NOT Expect
-• Authentication / authorization
-• Deployment to any cloud
-• Polished UI / responsive design
-• CI/CD pipeline
-Evaluation Criteria
-Area Weight What We Look For
-Code Quality 25% Clean, readable, idiomatic code. Consistent
-naming and structure.
-Software
-Design 25% Separation of concerns, proper layering
-(controller/service/repo).
-Correctness 20% Does it work? Are edge cases handled? Is the
-price logic correct?
-Testing 15% Meaningful tests that cover core logic, not just
-boilerplate.
-Communication 15% README quality, commit history, clarity of tradeoff explanations.
+# Product Discount Manager
+
+A simple full-stack application for managing products and discount rules.
+
+## Tech Stack
+
+### Backend
+
+- Node.js
+- Express
+- TypeScript
+- MongoDB
+- Mongoose
+- Jest
+
+### Frontend
+
+- Vue 3
+- TypeScript
+- Vite
+- Axios
+- TailwindCSS
+
+---
+
+# Features
+
+- Create products
+- List products
+- Create discount rules
+- List discount rules
+- Automatic price calculation
+- Product validation
+- Unit tests for pricing logic
+
+Supported discount types:
+
+- Percentage discount
+- Fixed amount discount
+
+Discounts can apply to:
+
+- All products
+- A product category
+- A specific product
+
+Discounts also support
+
+- priority
+- active/inactive state
+- start date
+- end date
+
+---
+
+# Project Structure
+
+backend/
+
+- controllers/
+- models/
+- routes/
+- services/
+- validation/
+- tests/
+
+frontend/
+
+- components/
+- services/
+
+---
+
+# Setup
+
+## Clone repository
+
+```bash
+git clone https://github.com/Iepurescovici/product-discount-manager
+```
+
+---
+
+## Backend
+
+Install dependencies
+
+```bash
+cd backend
+npm install
+```
+
+Create a `.env`
+
+```text
+PORT=3000
+MONGO_URI=mongodb://localhost:27017/product-discount-manager
+```
+
+Run development server
+
+```bash
+npm run dev
+```
+
+Run tests
+
+```bash
+npm test
+```
+
+---
+
+## Frontend
+
+Install dependencies
+
+```bash
+cd frontend
+npm install
+```
+
+Run
+
+```bash
+npm run dev
+```
+
+Open
+
+```
+http://localhost:5173
+```
+
+---
+
+# API
+
+## Products
+
+GET
+
+```
+/products
+```
+
+GET
+
+```
+/products/:id
+```
+
+POST
+
+```
+/products
+```
+
+PUT
+
+```
+/products/:id
+```
+
+---
+
+## Discounts
+
+GET
+
+```
+/discounts
+```
+
+POST
+
+```
+/discounts
+```
+
+DELETE
+
+```
+/discounts/:id
+```
+
+---
+
+# Design Decisions
+
+The project intentionally keeps the architecture simple.
+
+The backend follows a common Express structure:
+
+- Routes
+- Controllers
+- Models
+- Services
+
+Business logic is separated into `pricingService.ts`, while controllers are responsible only for handling HTTP requests and responses.
+
+MongoDB was chosen because the assignment does not require complex relationships between entities and Mongoose provides simple schema validation.
+
+The frontend uses Vue 3 Composition API with TypeScript. Components are separated by responsibility (forms and tables), making them reusable and easy to understand.
+
+TailwindCSS was chosen to quickly create a clean UI without writing custom CSS.
+
+---
+
+# Trade-offs
+
+To keep the project simple:
+
+- no authentication
+- no pagination
+- no state management library (Pinia/Vuex)
+- no Docker
+- no deployment configuration
+
+Discount calculation currently always evaluates all active discounts for a product and selects the best valid discount.
+
+---
+
+# Testing
+
+Pricing logic is covered with Jest unit tests.
+
+The following scenarios are tested:
+
+- no discount
+- percentage discount
+- fixed amount discount
+- highest priority discount
+- price never below zero
+
+---
+
+# Future Improvements
+
+Given more time, I would add:
+
+- Product details dialog (using GET /products/:id)
+- Delete products
+- Edit products
+- Edit discounts
+- Search products
+- Category filters
+- Sorting by price
+- Automatic table refresh after every operation
+- Toast notifications instead of alerts
+- Confirmation dialogs before deleting
+- Better form validation
+- Responsive mobile layout
+- Loading indicators
+- Better error handling
+- Integration tests
+- Docker support

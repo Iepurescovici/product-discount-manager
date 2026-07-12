@@ -1,0 +1,128 @@
+# dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# production builds
+dist/
+backend/dist/
+frontend/dist/
+
+# environment variables
+.env
+backend/.env
+frontend/.env
+
+# logs
+*.log
+npm-debug.log*
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
+# IntelliJ IDEA
+.idea/
+
+# Vite
+.vite/
+
+# coverage
+coverage/
+
+# TypeScript
+*.tsbuildinfo
+2. Remove everything Git is already tracking
+
+Even with .gitignore, Git still remembers the files it already committed.
+
+Run
+
+git rm -r --cached backend/node_modules
+git rm -r --cached frontend/node_modules
+
+If you also accidentally committed the build folders
+
+git rm -r --cached backend/dist
+git rm -r --cached frontend/dist
+
+If one of those folders doesn't exist, Git will simply complain—that's okay.
+
+3. Verify
+
+Run
+
+git status
+
+You should now see hundreds or thousands of deleted files like
+
+deleted: backend/node_modules/...
+deleted: frontend/node_modules/...
+
+That's exactly what we want.
+
+4. Commit the cleanup
+git add .
+git commit -m "Remove generated files and add .gitignore"
+5. Push again
+git push origin main
+
+It should now upload only your source code instead of thousands of dependency files.
+
+6. If the repository is already a mess
+
+Sometimes it's actually easier to start with a clean Git history for a coding assignment.
+
+From the project root:
+
+rm -rf .git
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/<your-user>/product-discount-manager.git
+git push -u origin main
+
+This is perfectly acceptable for an interview project because commit history is not being evaluated heavily—they mainly care about the final code.
+
+What should your repository contain?
+
+After the cleanup, it should look roughly like this:
+
+product-discount-manager
+│
+├── backend
+│   ├── src
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── package-lock.json
+│
+├── frontend
+│   ├── src
+│   ├── public
+│   ├── package.json
+│   ├── vite.config.ts
+│   └── package-lock.json
+│
+├── README.md
+└── .gitignore
+
+It should NOT contain:
+
+❌ node_modules
+❌ dist
+❌ .idea
+❌ .vite
+❌ .DS_Store
+❌ .env
+One more recommendation
+
+Before pushing again, run:
+
+git ls-files | wc -l
+
+If the result is around 100–300 files, you're in great shape.
+
+If it still says 9000+, then something else is still being tracked. In that case, paste the output here and we'll clean it up before your next push.
